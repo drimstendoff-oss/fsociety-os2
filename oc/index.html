@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>FSOCIETY OS - Terminal v2.0</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            font-family: 'Courier New', monospace;
+            color: #00ff9c;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ЭФФЕКТ CRT МОНИТОРА */
+        body::after {
+            content: " ";
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+            /* Чтобы можно было кликать сквозь слой */
+            z-index: 9999;
+        }
+
+        /* LOGIN */
+        #login {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        #login h2 {
+            letter-spacing: 5px;
+            transition: 0.3s;
+        }
+
+        /* Глитч-эффект при наведении на заголовок */
+        #login h2:hover {
+            animation: glitch 0.3s infinite;
+            text-shadow: 2px 0 red, -2px 0 blue;
+            cursor: default;
+        }
+
+        @keyframes glitch {
+            0% {
+                transform: translate(0);
+            }
+
+            20% {
+                transform: translate(-3px, 2px);
+            }
+
+            40% {
+                transform: translate(-3px, -2px);
+            }
+
+            60% {
+                transform: translate(3px, 2px);
+            }
+
+            80% {
+                transform: translate(3px, -2px);
+            }
+
+            100% {
+                transform: translate(0);
+            }
+        }
+
+        #login input {
+            width: 220px;
+            padding: 10px;
+            margin-top: 15px;
+            background: transparent;
+            border: 1px solid #00ff9c;
+            color: #00ff9c;
+            text-align: center;
+            outline: none;
+        }
+
+        /* DESKTOP */
+        #desktop {
+            width: 100%;
+            height: 100%;
+            display: none;
+            background: radial-gradient(circle, #0a0a0a, #000);
+        }
+
+        /* BIG LOGO BACKGROUND */
+        #logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            animation: logoFade 5s forwards;
+            pointer-events: none;
+        }
+
+        #logo img {
+            width: 600px;
+            filter: grayscale(1) brightness(0.5) contrast(1.2);
+        }
+
+        @keyframes logoFade {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -45%) scale(.8);
+            }
+
+            100% {
+                opacity: .07;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* TASKBAR */
+        #taskbar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: #001a12;
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            box-sizing: border-box;
+            border-top: 1px solid #004422;
+            font-size: 14px;
+            z-index: 9000;
+        }
+
+        /* ICONS */
+        .icons {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .icon {
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+            width: fit-content;
+        }
+
+        .icon:hover {
+            color: white;
+            text-shadow: 0 0 10px #00ff9c;
+            transform: translateX(5px);
+        }
+
+        /* WINDOWS */
+        .window {
+            position: absolute;
+            width: 550px;
+            height: 350px;
+            background: rgba(2, 2, 2, 0.95);
+            border: 1px solid #00ff9c;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 0 15px rgba(0, 255, 156, 0.2);
+        }
+
+        .header {
+            background: #004422;
+            color: white;
+            padding: 8px;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .close {
+            cursor: pointer;
+            padding: 0 5px;
+        }
+
+        .close:hover {
+            background: red;
+        }
+
+        .content {
+            padding: 15px;
+            flex: 1;
+            overflow: auto;
+            line-height: 1.4;
+        }
+
+        /* TERMINAL INPUT */
+        .term-input-line {
+            display: flex;
+            background: black;
+            padding: 5px;
+            border-top: 1px solid #003311;
+        }
+
+        .term-input-line input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff9c;
+            font-family: monospace;
+            outline: none;
+            margin-left: 10px;
+        }
+
+        /* MONITOR */
+        .bar {
+            height: 12px;
+            background: #002211;
+            margin: 10px 0 20px 0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .fill {
+            height: 100%;
+            background: #00ff9c;
+            width: 0%;
+            transition: 0.5s;
+        }
+
+        /* BUTTONS */
+        button {
+            background: transparent;
+            border: 1px solid #00ff9c;
+            color: #00ff9c;
+            padding: 5px 15px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #00ff9c;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login">
+        <h2>FSOCIETY_ENCRYPTOR</h2>
+        <input type="password" id="passInput" placeholder="ENTER ACCESS KEY" onkeydown="login(event)">
+        <p style="font-size: 10px; margin-top: 20px; opacity: 0.5;">HINT: ANY KEY TO START</p>
+    </div>
+
+    <div id="desktop">
+
+        <div class="icons">
+            <div class="icon" onclick="openWin('term')"> >_ TERMINAL</div>
+            <div class="icon" onclick="openWin('files')"> [ ] FILE_SYS</div>
+            <div class="icon" onclick="openWin('monitor')"> (v) MONITOR</div>
+            <div class="icon" onclick="openWin('settings')"> {*} CONFIG</div>
+        </div>
+
+        <div id="logo">
+            <img src="./img/logo.png" alt="FSOCIETY">
+        </div>
+
+        <div class="window" id="term" style="top:50px;left:300px;">
+            <div class="header">
+                <span>sh: root@fsociety</span>
+                <span class="close" onclick="closeWin('term')">X</span>
+            </div>
+            <div class="content" id="termOut" style="color: #00ff9c;">
+                FSOCIETY INTERNAL TERMINAL<br>
+                AUTHORIZED ACCESS ONLY.<br>
+                ---------------------------<br>
+                Type 'help' for commands.<br><br>
+            </div>
+            <div class="term-input-line">
+                <span>root@fsociety:~$</span>
+                <input id="termInput" onkeydown="cmd(event)" autofocus>
+            </div>
+        </div>
+
+        <div class="window" id="files" style="top:120px;left:350px;">
+            <div class="header">
+                <span>/root/home/fsociety</span>
+                <span class="close" onclick="closeWin('files')">X</span>
+            </div>
+            <div class="content">
+                <div style="cursor:pointer; margin-bottom: 5px;" onclick="printTerm('Opening img...')">📁 img/</div>
+                <div style="cursor:pointer; margin-bottom: 5px;"
+                    onclick="printTerm('Reading secret.txt: 5/9 was just the beginning.')">📄 secret.txt</div>
+                <div style="cursor:pointer; margin-bottom: 5px;"
+                    onclick="printTerm('Error: passwords.db is encrypted.')">📄 passwords.db</div>
+                <div style="cursor:pointer; margin-bottom: 5px; color: #ff003c;" onclick="runHack()">☣ society_plan.exe
+                </div>
+            </div>
+        </div>
+
+        <div class="window" id="monitor" style="top:180px;left:400px;">
+            <div class="header">
+                <span>System Analytics</span>
+                <span class="close" onclick="closeWin('monitor')">X</span>
+            </div>
+            <div class="content">
+                CPU LOAD
+                <div class="bar">
+                    <div class="fill" id="cpu"></div>
+                </div>
+                MEMORY USAGE
+                <div class="bar">
+                    <div class="fill" id="ram"></div>
+                </div>
+                UPLINK SPEED
+                <div class="bar">
+                    <div class="fill" id="net"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="window" id="settings" style="top:250px;left:450px;">
+            <div class="header">
+                <span>System Configuration</span>
+                <span class="close" onclick="closeWin('settings')">X</span>
+            </div>
+            <div class="content">
+                <p>Interface Color:</p>
+                <button onclick="setTheme('#00ff9c')">Standard Green</button>
+                <button onclick="setTheme('#ff003c')">Emergency Red</button>
+                <button onclick="setTheme('#ffffff')">High Contrast</button>
+                <button onclick="setTheme('#0088ff')">Deep Blue</button>
+            </div>
+        </div>
+
+        <div id="taskbar">
+            <div>[FSOCIETY OS v1.0.4]</div>
+            <div id="clock">00:00:00</div>
+        </div>
+    </div>
+
+    <script>
+        let topZ = 10;
+
+        /* LOGIN */
+        function login(e) {
+            if (e.key === "Enter") {
+                document.getElementById("login").style.display = "none";
+                document.getElementById("desktop").style.display = "block";
+            }
+        }
+
+        /* WINDOW MANAGEMENT */
+        function openWin(id) {
+            const win = document.getElementById(id);
+            win.style.display = "flex";
+            bringToFront(win);
+        }
+
+        function closeWin(id) {
+            document.getElementById(id).style.display = "none";
+        }
+
+        function bringToFront(win) {
+            topZ++;
+            win.style.zIndex = topZ;
+        }
+
+        /* ТЕРМИНАЛ И ЕГО КОМАНДЫ */
+        function printTerm(text) {
+            const o = document.getElementById("termOut");
+            o.innerHTML += `> ${text}<br>`;
+            o.scrollTop = o.scrollHeight;
+        }
+
+        function cmd(e) {
+            if (e.key === "Enter") {
+                let v = e.target.value.toLowerCase().trim();
+                let o = document.getElementById("termOut");
+                o.innerHTML += `<span style="color:white">root@fsociety:~$ ${v}</span><br>`;
+
+                switch (v) {
+                    case "help":
+                        o.innerHTML += "Available: ls, whoami, hack, date, clear, exit<br>";
+                        break;
+                    case "ls":
+                        o.innerHTML += "img/  secret.txt  passwords.db  society_plan.exe<br>";
+                        break;
+                    case "whoami":
+                        o.innerHTML += "elliot_alderson (Level 0 Access)<br>";
+                        break;
+                    case "date":
+                        o.innerHTML += new Date().toLocaleString() + "<br>";
+                        break;
+                    case "clear":
+                        o.innerHTML = "";
+                        break;
+                    case "hack":
+                        runHack();
+                        break;
+                    case "exit":
+                        location.reload();
+                        break;
+                    default:
+                        o.innerHTML += `<span style="color:#ff003c">Command '${v}' not found.</span><br>`;
+                }
+
+                e.target.value = "";
+                o.scrollTop = o.scrollHeight;
+            }
+        }
+
+        function runHack() {
+            openWin('term');
+            const o = document.getElementById("termOut");
+            o.innerHTML += "<span style='color:red'>Initializing exploit...</span><br>";
+            setTimeout(() => { o.innerHTML += "Bypassing E-Corp Firewall... [OK]<br>"; o.scrollTop = o.scrollHeight; }, 1000);
+            setTimeout(() => { o.innerHTML += "Injecting SQL-Payload... [DONE]<br>"; o.scrollTop = o.scrollHeight; }, 2000);
+            setTimeout(() => { o.innerHTML += "<b>ACCESS GRANTED. HELLO FRIEND.</b><br>"; o.scrollTop = o.scrollHeight; }, 3500);
+        }
+
+        /* CLOCK */
+        setInterval(() => {
+            document.getElementById("clock").innerText = new Date().toLocaleTimeString();
+        }, 1000);
+
+        /* MONITOR ANIMATION */
+        setInterval(() => {
+            document.getElementById("cpu").style.width = Math.random() * 100 + "%";
+            document.getElementById("ram").style.width = (40 + Math.random() * 20) + "%";
+            document.getElementById("net").style.width = Math.random() * 100 + "%";
+        }, 2000);
+
+        /* THEMES */
+        function setTheme(color) {
+            document.body.style.color = color;
+            document.querySelectorAll(".window").forEach(w => w.style.borderColor = color);
+            document.querySelectorAll(".fill").forEach(f => f.style.background = color);
+            document.querySelectorAll("button").forEach(b => {
+                b.style.borderColor = color;
+                b.style.color = color;
+            });
+            document.getElementById("termInput").style.color = color;
+        }
+
+        /* DRAG WINDOWS */
+        document.querySelectorAll(".window").forEach(win => {
+            let h = win.querySelector(".header");
+            win.addEventListener('mousedown', () => bringToFront(win));
+
+            h.onmousedown = e => {
+                let x = e.clientX - win.offsetLeft;
+                let y = e.clientY - win.offsetTop;
+
+                document.onmousemove = e => {
+                    win.style.left = e.clientX - x + "px";
+                    win.style.top = e.clientY - y + "px";
+                }
+
+                document.onmouseup = () => {
+                    document.onmousemove = null;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
